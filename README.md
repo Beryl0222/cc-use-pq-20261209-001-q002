@@ -29,3 +29,14 @@ npm start -- compare --catalog samples/catalog.json --file /tmp/books.exchange -
 `book` 可回看当前书名的原文，`ticket` 返回正式调拨和相关动作的原始范围。`certify --selection samples/selection.json --save /tmp/books.proof` 保存供复算的证明，再用 `verify --certificate /tmp/books.proof` 检查所使用的材料及有效的库存与回执。证明的哈希用于检查一致性，证据源和登记仍应由值班员保管。
 
 `trace` 按字节区间反查关联状态，`receipts` 按原接收顺序分页，`inventory` 查书目库存，`flows` 汇总各站点往返，`availability` 判断某目的地实际可收的书目份数，`window` 检查已登记版次中的缺口。
+
+## 双译本配套成组
+
+```sh
+npm start -- kits --catalog samples/catalog.json --file /tmp/books.exchange --request samples/kits.json
+```
+
+一个阅读组套件需要同一书号（同一作品）两种语种的译本各一份，只有两种译本都齐备时才可领走。请求是只读查询：每条给出 `site`、两种 `languages`，可选报名 `maximum`，也可用 `components` 显式指定两种译本的书号与语种；省略 `components` 时自动配对该书屋在两种语种下都有可投放在库译本的书号。
+
+返回里每个候选 `pairs` 给出可成套数 `kits` 与收口原因 `cappedBy`（`maximum` 报名上限、`capacity` 书屋余量、`stock` 译本存量），并在 `components.used` 中逐来源交代每种译本实际使用的书名、版次与份数。计算只看在库余量（`total - dispatched`），已经调拨给其他活动的份数不会被再次承诺；`return` 撤回释放的余量会重新进入配套。套件数同时受两种语种的书屋剩余容量约束，任何语种都不会超额占用。该结果由账目确定性重算，与读取切分宽度无关，重传批次记为 `duplicate`，不会额外产生配套资格。实际领取仍需通过新交换批次里的 `send`/`receive` 记录落账。
+

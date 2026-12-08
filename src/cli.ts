@@ -2,6 +2,7 @@ import { Catalog } from "./catalog.js";
 import { plan, readDemands, siteReport, statusOption, ticketReport } from "./dispatch.js";
 import { certify, currentEvidence, proofList, receiptEvidence, selectionFor, verify } from "./evidence.js";
 import { identifier, language, whole } from "./exchange.js";
+import { kits, readKitRequests } from "./kits.js";
 import { InputError, requireInput } from "./markup.js";
 import { format,writeBytes,writeOutput } from "./output.js";
 import { reconcile,tallyFrom } from "./reconcile.js";
@@ -24,6 +25,7 @@ const commands={
   site:["id"],
   plan:["demand"],
   reconcile:["tally"],
+  kits:["request"],
   receipts:["source","after","limit"],
   trace:["from","to"],
   book:["source","sku","language"],
@@ -118,6 +120,8 @@ async function execute(command:Command,options:Options) {
       return plan(ledger,readDemands(await readSmall(options.get("demand"),1024*1024)));
     case "reconcile":
       return reconcile(ledger,tallyFrom(await readSmall(options.get("tally"),4*1024*1024)));
+    case "kits":
+      return kits(ledger,readKitRequests(await readSmall(options.get("request"),1024*1024)));
     case "receipts":
       return receipts(ledger,{source:options.optional("source"),after:options.number("after",0),limit:options.number("limit",20)});
     case "trace": {
